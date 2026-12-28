@@ -10,6 +10,32 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func TestXUIDJSONOmission(t *testing.T) {
+	type fields struct {
+		Empty xuid.XUID `json:"empty,omitempty"`
+		Zero  xuid.XUID `json:"zero,omitzero"`
+	}
+
+	t.Run("only omitzero omits an unset identifier", func(t *testing.T) {
+		var id xuid.XUID
+		assert.True(t, id.IsZero())
+		assert.True(t, xuid.Must(xuid.NilUUID()).IsZero())
+
+		data, err := json.Marshal(fields{})
+		require.NoError(t, err)
+		assert.JSONEq(t, `{"empty":null}`, string(data))
+	})
+
+	t.Run("both tags keep a populated identifier", func(t *testing.T) {
+		id := xuid.MustNewSortable("user")
+		assert.False(t, id.IsZero())
+
+		data, err := json.Marshal(fields{Empty: id, Zero: id})
+		require.NoError(t, err)
+		assert.JSONEq(t, `{"empty":"`+id.String()+`","zero":"`+id.String()+`"}`, string(data))
+	})
+}
+
 func TestXUIDMarshalJSON(t *testing.T) {
 	t.Run("marshals valid XUID to string", func(t *testing.T) {
 		id := xuid.MustNewSortable("user")

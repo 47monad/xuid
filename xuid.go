@@ -370,3 +370,9 @@ func Must(xid XUID, err error) XUID {
 func IsEmpty(xid XUID) bool {
 	return xid.uuid == uuid.Nil()
 }
+
+// IsZero reports whether x is empty, as defined by [IsEmpty].
+// The encoding/json package uses this method for fields tagged with omitzero.
+func (x XUID) IsZero() bool {
+	return IsEmpty(x)
+}
