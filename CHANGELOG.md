@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `XUID.IsZero` explicitly defines the zero value for JSON fields tagged
+  with `omitzero`. Existing `omitempty` behavior is unchanged.
+
 ## [0.1.0] - 2026-09-14
 
 Initial release. Nothing was previously tagged, so the entire public API is

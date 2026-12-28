@@ -225,6 +225,19 @@ and other non-pointer `json.Unmarshaler` types. This keeps a payload such as
 `{"id":null}` from silently wiping a previously-set identifier. To clear a value
 explicitly, unmarshal an empty JSON string (`""`), which maps to the zero value.
 
+To omit an unset ID altogether, use `omitzero` (Go 1.24+). It calls
+`XUID.IsZero()`, which uses the same nil-UUID check as `xuid.IsEmpty`.
+In contrast, `omitempty` does not consider a struct empty, so it keeps the
+field and encodes a zero XUID as `null`.
+
+```go
+type Record struct {
+    ID xuid.XUID `json:"id,omitzero"`
+}
+
+data, err := json.Marshal(Record{}) // {}
+```
+
 ### Text Support
 
 `XUID` implements `encoding.TextMarshaler` and `encoding.TextUnmarshaler`, so it
