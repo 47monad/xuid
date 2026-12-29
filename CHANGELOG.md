@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `Parse` and `IsValid` reject a separator with no prefix before it.
+  Prefixes containing underscores still round-trip.
+
 ## [0.1.0] - 2026-09-14
 
 Initial release. Nothing was previously tagged, so the entire public API is
