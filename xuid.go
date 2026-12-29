@@ -295,6 +295,9 @@ func Less(x, y XUID) bool {
 //
 //	user_admin_Cf1k9VmUZGg55baoJFXnT -> prefix "user_admin"
 //
+// A separator requires a non-empty prefix. Unprefixed identifiers
+// omit the separator entirely.
+//
 // The prefix must satisfy ValidatePrefix (at most MaxPrefixLen bytes of
 // [a-zA-Z0-9_]); otherwise the string is rejected. A string whose
 // decoded UUID is the nil UUID but whose prefix is non-empty is also
@@ -310,6 +313,9 @@ func Parse(idstr string) (XUID, error) {
 	prefix := ""
 	uuidstr := idstr
 	if i := strings.LastIndex(idstr, "_"); i >= 0 {
+		if i == 0 {
+			return XUID{}, fmt.Errorf("%w: separator without a prefix", ErrParse)
+		}
 		prefix = idstr[:i]
 		uuidstr = idstr[i+1:]
 	}

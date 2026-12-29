@@ -346,6 +346,26 @@ func TestParse(t *testing.T) {
 		assert.Equal(t, "user_profile", parsed.GetPrefix())
 	})
 
+	t.Run("rejects a separator without a prefix", func(t *testing.T) {
+		s := "_" + xuid.MustNewSortable("").String()
+
+		_, err := xuid.Parse(s)
+
+		assert.ErrorIs(t, err, xuid.ErrParse)
+		assert.False(t, xuid.IsValid(s))
+	})
+
+	t.Run("preserves an underscore as the entire prefix", func(t *testing.T) {
+		s := "__" + xuid.MustNewSortable("").String()
+
+		parsed, err := xuid.Parse(s)
+
+		require.NoError(t, err)
+		assert.Equal(t, "_", parsed.GetPrefix())
+		assert.Equal(t, s, parsed.String())
+		assert.True(t, xuid.IsValid(s))
+	})
+
 	t.Run("parses the unprefixed nil UUID string", func(t *testing.T) {
 		parsed, err := xuid.Parse("1111111111111111")
 
@@ -977,6 +997,8 @@ func FuzzParseNoPanic(f *testing.F) {
 		"user_",
 		"user_2g",
 		"user_8M7Qq2vR3kGbF9wN5pL2xA",
+		"_8M7Qq2vR3kGbF9wN5pL2xA",
+		"__8M7Qq2vR3kGbF9wN5pL2xA",
 		"1",
 		strings.Repeat("1", 22),
 		strings.Repeat("z", 22),
@@ -1006,6 +1028,7 @@ func FuzzParseNoPanic(f *testing.F) {
 			return
 		}
 		// Anything else Parse accepts must round-trip through String.
+		assert.Equal(t, s, got.String())
 		assert.True(t, xuid.MustParse(got.String()).Equal(got),
 			"round trip mismatch for %q", s)
 	})

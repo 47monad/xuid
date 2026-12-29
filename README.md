@@ -353,7 +353,9 @@ Prefixes are validated by every constructor and by `Parse`:
 
 - At most 32 bytes long (`xuid.MaxPrefixLen`).
 - Only ASCII letters, digits, and underscores: `[a-zA-Z0-9_]`. Hyphens are not allowed.
-- An empty prefix means the identifier has no prefix.
+- An empty prefix omits the separator. `_<identifier>` is invalid.
+  In `__<identifier>`, the first underscore is the prefix and the second
+  is the separator.
 - A non-empty prefix is only allowed on a non-nil UUID. The nil UUID (the empty
   XUID) always has an empty prefix, so `NewWith(uuid.Nil(), "user")` and
   `Parse("user_1111111111111111")` are rejected.
